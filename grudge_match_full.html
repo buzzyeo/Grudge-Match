@@ -1,0 +1,922 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --tb:#0abfbc;--tb2:#089a97;--tbl:#e0f9f8;--tbp:#f4fffe;
+  --gold:#b8913a;--goldl:#fdf6e3;
+  --bg:#f0fafa;--sur:#fff;--sur2:#f0f8f8;--sur3:#e4f4f4;
+  --bd:#b8e0df;--bd2:#80ccca;
+  --err:#b83232;--errl:#fdecea;
+  --ok:#2a7040;--okl:#e6f4ec;
+  --warn:#8a6000;--warnl:#fef6e0;
+  --ink:#1c2b1c;--ink2:#4a6a4a;--ink3:#7a9a7a;
+  --r:8px;--rl:12px
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5;min-height:100vh}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap');
+
+/* NAV */
+.nav{background:var(--tb);color:#fff;display:flex;align-items:center;padding:0 14px;height:48px;gap:6px;position:sticky;top:0;z-index:200}
+.nav-logo{font-family:'DM Serif Display',serif;font-size:1.1rem;white-space:nowrap;margin-right:4px}
+.nav-logo em{font-style:normal;opacity:.8}
+.nav-sep{width:1px;height:18px;background:rgba(255,255,255,.3);margin:0 3px}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;gap:1px}
+.nt{height:48px;padding:0 10px;border:none;background:transparent;color:rgba(255,255,255,.7);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap;border-bottom:2px solid transparent;transition:all .15s}
+.nt:hover{color:#fff}.nt.on{color:#fff;border-bottom-color:rgba(255,255,255,.9)}
+
+/* LAYOUT */
+.shell{display:flex;min-height:calc(100vh - 48px)}
+.sidebar{width:200px;flex-shrink:0;background:var(--sur);border-right:1px solid var(--bd);padding:8px 0;overflow-y:auto}
+.sb-s{padding:7px 13px 2px;font-size:9.5px;font-weight:600;letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:8px;padding:6px 13px;cursor:pointer;border-left:2.5px solid transparent;transition:all .1s}
+.sb-item:hover{background:var(--tbl)}.sb-item.on{background:var(--tbl);border-left-color:var(--tb)}
+.sb-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.sb-label{font-size:12px;font-weight:500}.sb-meta{font-size:10.5px;color:var(--ink3)}
+.content{flex:1;overflow-y:auto;padding:16px}
+.pg{display:none}.pg.on{display:block}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+.ptitle{font-family:'DM Serif Display',serif;font-size:1.2rem}
+.psub{font-size:11px;color:var(--ink3);margin-top:2px}
+
+/* CARDS */
+.card{background:var(--sur);border:1px solid var(--bd);border-radius:var(--rl);margin-bottom:10px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--bd);gap:6px;flex-wrap:wrap}
+.ct{font-size:13px;font-weight:600}
+.cb{padding:13px 14px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:var(--r);border:1px solid var(--bd2);background:var(--sur);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .12s;line-height:1}
+.btn:hover{background:var(--sur3)}
+.btn-p{background:var(--tb);color:#fff;border-color:var(--tb)}.btn-p:hover{background:var(--tb2)}
+.btn-g{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn-d{background:var(--err);color:#fff;border-color:var(--err)}.btn-d:hover{opacity:.85}
+.btn-sm{padding:4px 9px;font-size:11.5px}.btn-xs{padding:3px 7px;font-size:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:11px;font-weight:500;color:var(--ink2)}
+.fg input,.fg select,.fg textarea{padding:6px 9px;border:1px solid var(--bd);border-radius:var(--r);font-size:12.5px;font-family:inherit;background:var(--sur);color:var(--ink);outline:none}
+.fg input:focus,.fg select:focus{border-color:var(--tb)}
+.fg .hint{font-size:10.5px;color:var(--ink3)}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:500}
+.b-g{background:#c8f0d4;color:#155a2e}.b-t{background:var(--tbl);color:var(--tb2)}
+.b-o{background:var(--goldl);color:#7a5010}.b-r{background:#fde8e8;color:var(--err)}
+.b-gr{background:var(--sur3);color:var(--ink2)}.b-b{background:#d0e6ff;color:#0a3d6e}
+
+/* TABS */
+.tabs-row{display:flex;gap:3px;background:var(--sur3);border-radius:var(--r);padding:3px;margin-bottom:10px}
+.tb-btn{flex:1;padding:5px 7px;border:none;background:transparent;border-radius:6px;font-size:11.5px;font-weight:500;font-family:inherit;color:var(--ink2);cursor:pointer;text-align:center;transition:all .12s}
+.tb-btn.on{background:var(--sur);color:var(--tb)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin-bottom:10px}
+.stat{background:var(--sur);border:1px solid var(--bd);border-radius:var(--r);padding:8px;text-align:center}
+.sv{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--tb)}
+.sl{font-size:9.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
+
+/* ALERTS */
+.alert{padding:8px 12px;font-size:12px;margin-bottom:10px;border-radius:var(--r)}
+.al-ok{background:var(--okl);color:var(--ok);border-left:3px solid var(--ok)}
+.al-info{background:var(--tbl);color:var(--tb2);border-left:3px solid var(--tb)}
+.al-warn{background:var(--warnl);color:var(--warn);border-left:3px solid var(--warn)}
+
+/* SCORECARD */
+.sc{width:100%;border-collapse:collapse;font-size:11.5px;min-width:560px}
+.sc th{background:var(--tb);color:#fff;padding:5px 6px;text-align:center;font-weight:500;font-size:10.5px}
+.sc th.hl{background:var(--tb2)}
+.sc td{padding:4px 5px;text-align:center;border-bottom:1px solid var(--bd)}
+.sc tr:nth-child(even) td{background:var(--tbp)}
+.sc .pn{text-align:left;padding-left:10px;font-weight:500;min-width:80px}
+.tot{font-weight:700;background:var(--tbl)!important}
+.sc-ea{background:#b8f0cc!important;color:#0a4018;font-weight:700}
+.sc-bi{background:#d4f0dc!important;color:#155a28;font-weight:600}
+.sc-pa{background:var(--tbl)!important}
+.sc-bo{background:#fef0c0!important;color:#6a4800}
+.sc-db{background:#fddcdc!important;color:#7a1010}
+
+/* SCORE ENTRY */
+.hole-pills{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px}
+.hp{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;cursor:pointer;border:2px solid transparent;transition:all .1s}
+.hp.empty{background:var(--sur2);border-color:var(--bd);color:#aacaaa}
+.hp.done{background:var(--tbl);border-color:var(--tb2);color:var(--tb)}
+.hp.cur{background:var(--tb);color:#fff;box-shadow:0 0 0 3px rgba(10,191,188,.2)}
+.hp.bi-h{background:#d4f0dc;border-color:#3a9050;color:#155a28}
+.hp.ea-h{background:#b8f0cc;border-color:#2a8040;color:#0a4018}
+.hp.bo-h{background:#fef0c0;border-color:#c0a000;color:#6a4800}
+.hp.db-h{background:#fddcdc;border-color:#c05050;color:#7a1010}
+
+.psr{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);transition:background .1s}
+.psr:last-child{border:none}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff;flex-shrink:0}
+.sc-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd2);background:var(--sur);font-size:17px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);transition:all .12s;font-family:inherit}
+.sc-btn:hover:first-of-type{background:var(--errl);border-color:var(--err);color:var(--err)}
+.sc-btn:hover:last-of-type{background:var(--tbl);border-color:var(--tb);color:var(--tb)}
+.sd{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;border:2.5px solid var(--bd);cursor:pointer;transition:all .15s;font-family:'DM Serif Display',serif}
+.sd.ea{background:#b8f0cc;border-color:#2a8040;color:#0a4018}
+.sd.bi{background:#d4f0dc;border-color:#3a9050;color:#155a28}
+.sd.pa{background:var(--tbl);border-color:var(--tb);color:var(--tb2)}
+.sd.bo{background:#fef0c0;border-color:#c0a000;color:#6a4800}
+.sd.db{background:#fddcdc;border-color:#c05050;color:#7a1010}
+.sd.empty{background:var(--sur2);border-color:var(--bd);border-style:dashed;color:#aacaaa}
+.net-b{font-size:10.5px;padding:2px 6px;border-radius:99px;font-weight:500}
+.nu{background:#d4edda;color:#155724}.ne{background:var(--tbl);color:var(--tb2)}.no{background:#fde8e8;color:var(--err)}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--bd);transition:background .1s}
+.lb-row:hover{background:var(--tbp)}.lb-row:last-child{border:none}
+.lpos{width:26px;height:26px;border-radius:50%;background:var(--tbl);color:var(--tb);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lpos.gold{background:var(--goldl);color:var(--gold)}.lpos.silver{background:#e8e8f0;color:#5a5a7a}.lpos.bronze{background:#f0e8d8;color:#8a6030}
+.diff{font-size:11px;padding:2px 6px;border-radius:4px}
+.und{background:#d4edda;color:#155724}.ovr{background:#f8d7da;color:#721c24}.evn{background:var(--sur3);color:var(--ink2)}
+.pp{color:var(--ok);font-weight:600}.pn2{color:var(--err);font-weight:600}.pz{color:var(--ink3)}
+
+/* MINI BAR CHART */
+.bar-wrap{display:flex;align-items:flex-end;gap:2px;height:36px}
+.bar{border-radius:2px 2px 0 0;min-width:6px;opacity:.75;transition:opacity .1s}
+.bar:hover{opacity:1}
+
+/* COURSE TABLE */
+.ht{width:100%;border-collapse:collapse;font-size:11.5px}
+.ht th{background:var(--tb);color:#fff;padding:5px 7px;text-align:center;font-weight:500;font-size:10.5px}
+.ht th:first-child{text-align:left;padding-left:11px}
+.ht td{padding:5px 7px;text-align:center;border-bottom:1px solid var(--bd)}
+.ht td:first-child{font-weight:600;color:var(--ink2);text-align:left;padding-left:11px}
+.ht tr:nth-child(even) td{background:var(--tbp)}
+.ht .sub{background:var(--tbl)!important;font-weight:700;color:var(--tb)}
+.p3{color:#1a6b8a;font-weight:600}.p4{font-weight:600}.p5{color:#6b4a1a;font-weight:600}
+.ht input{width:100%;padding:2px 4px;border:1px solid var(--bd);border-radius:4px;text-align:center;font-size:11px;font-family:inherit;background:var(--sur);outline:none}
+.ht input:focus{border-color:var(--tb)}
+
+/* TABLES */
+.pt{width:100%;border-collapse:collapse;font-size:12px}
+.pt th{background:var(--sur2);padding:6px 10px;text-align:left;font-weight:600;font-size:11px;color:var(--ink2);border-bottom:2px solid var(--bd)}
+.pt td{padding:7px 10px;border-bottom:1px solid var(--bd)}
+.pt tr:hover td{background:var(--tbp);cursor:pointer}
+
+/* MODALS */
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:center;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal{background:var(--sur);border-radius:var(--rl);padding:18px;width:90%;max-width:500px;max-height:88vh;overflow-y:auto;border:1px solid var(--bd)}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;border-top:1px solid var(--bd);padding-top:12px}
+.empty-state{text-align:center;padding:36px 16px;color:var(--ink3)}
+.empty-icon{font-size:2rem;margin-bottom:8px}
+.empty-ttl{font-size:.95rem;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.empty-sub{font-size:12px;margin-bottom:14px}
+.swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border .1s}
+.swatch.on{border-color:var(--ink)!important}
+@media(max-width:620px){.sidebar{display:none}.g4{grid-template-columns:1fr 1fr}}
+</style>
+
+<div class="nav">
+  <div class="nav-logo">Grudge <em>Match</em></div>
+  <div class="nav-sep"></div>
+  <div class="nav-tabs">
+    <button class="nt on" id="nt-lb"     onclick="goPage('lb')">🏆 Leaderboard</button>
+    <button class="nt" id="nt-score"  onclick="goPage('score')">✏ Score Entry</button>
+    <button class="nt" id="nt-card"   onclick="goPage('card')">📋 Scorecard</button>
+    <button class="nt" id="nt-res"    onclick="goPage('res')">💰 Results</button>
+    <div class="nav-sep"></div>
+    <button class="nt" id="nt-players" onclick="goPage('players')">👤 Players</button>
+    <button class="nt" id="nt-courses" onclick="goPage('courses')">⛳ Courses</button>
+    <div class="nav-sep"></div>
+    <button class="nt" id="nt-bets"   onclick="goPage('bets')">⚙ Bets</button>
+  </div>
+</div>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-s">Active round</div>
+  <div id="sb-round"><div class="sb-item"><div class="sb-icon" style="background:var(--tbl);color:var(--tb2)">—</div><div><div class="sb-label">No round started</div></div></div></div>
+  <div class="sb-s" style="margin-top:6px">Live standings</div>
+  <div id="sb-lb"></div>
+  <div class="sb-s" style="margin-top:6px">Quick nav</div>
+  <div class="sb-item" onclick="openNewRound()"><div class="sb-icon" style="background:var(--tbl);color:var(--tb2)">+</div><div><div class="sb-label">New round</div></div></div>
+  <div class="sb-item" onclick="goPage('players');openAddPlayer()"><div class="sb-icon" style="background:#d8f0e0;color:#1a6030">+</div><div><div class="sb-label">Add player</div></div></div>
+  <div class="sb-item" onclick="goPage('courses');openAddCourse()"><div class="sb-icon" style="background:#ffe0b0;color:#7a4500">+</div><div><div class="sb-label">Add course</div></div></div>
+</div>
+
+<div class="content">
+
+<!-- ═══ LEADERBOARD ═══ -->
+<div class="pg on" id="pg-lb">
+  <div class="ph">
+    <div><div class="ptitle">Leaderboard & Performance</div><div class="psub">All-time player stats, bet history, and rankings</div></div>
+    <div class="row">
+      <select id="lb-filter" onchange="renderLB()" style="padding:5px 9px;border:1px solid var(--bd);border-radius:var(--r);font-size:12px;font-family:inherit;outline:none">
+        <option value="all">All rounds</option>
+        <option value="month">This month</option>
+        <option value="last5">Last 5 rounds</option>
+      </select>
+      <button class="btn btn-p btn-sm" onclick="openNewRound()">+ New round</button>
+    </div>
+  </div>
+
+  <div class="stats" id="lb-stats"></div>
+
+  <!-- Overall rankings -->
+  <div class="card">
+    <div class="ch"><div class="ct">🏆 Overall rankings</div><div style="font-size:11px;color:var(--ink3)">Ranked by net earnings</div></div>
+    <div id="lb-rankings"></div>
+  </div>
+
+  <!-- Bet history -->
+  <div class="card">
+    <div class="ch"><div class="ct">💰 Bet history</div><div class="row"><span id="bh-count" class="badge b-t"></span></div></div>
+    <div style="overflow-x:auto"><table class="pt" id="bh-table">
+      <thead><tr><th>Date</th><th>Course</th><th>Format</th><th>Players</th><th>Bets</th><th>Winner</th><th>Payout</th></tr></thead>
+      <tbody id="bh-body"></tbody>
+    </table></div>
+  </div>
+
+  <!-- Performance chart -->
+  <div class="card">
+    <div class="ch"><div class="ct">📈 Handicap trends</div></div>
+    <div class="cb" id="trend-chart"></div>
+  </div>
+</div>
+
+<!-- ═══ SCORE ENTRY ═══ -->
+<div class="pg" id="pg-score">
+  <div class="ph">
+    <div><div class="ptitle" id="sc-title">Score Entry</div><div class="psub" id="sc-sub">Start a round to enter scores</div></div>
+    <div class="row">
+      <button class="btn btn-sm" onclick="prevHole()" id="btn-prev">← Prev</button>
+      <button class="btn btn-sm btn-p" onclick="nextHole()" id="btn-next">Next →</button>
+      <button class="btn btn-sm btn-g" onclick="finishRound()">Finish round</button>
+    </div>
+  </div>
+  <div id="score-no-round" class="al-info alert">No active round. <a href="#" onclick="openNewRound();return false" style="color:var(--tb2);font-weight:500">Start a new round</a> to begin entering scores.</div>
+  <div id="score-main" style="display:none">
+    <div class="hole-pills" id="hole-pills"></div>
+    <div class="card" style="padding:12px 16px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div><div style="font-size:10px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Hole</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:2rem;color:var(--tb);line-height:1" id="h-num">1</div></div>
+        <div style="flex:1">
+          <div id="h-par-badge"></div>
+          <div style="font-size:12px;color:var(--ink3);margin-top:3px" id="h-si">SI —</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em">Running</div>
+          <div id="h-running" style="font-size:12px;margin-top:2px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="score-cards"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px">
+      <button class="btn btn-sm" onclick="prevHole()">← Previous</button>
+      <span style="font-size:12px;color:var(--ink3);align-self:center" id="prog-txt">Hole 1 of 18</span>
+      <button class="btn btn-sm btn-p" onclick="nextHole()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCORECARD TABLE ═══ -->
+<div class="pg" id="pg-card">
+  <div class="ph">
+    <div><div class="ptitle">Scorecard</div><div class="psub" id="card-sub">—</div></div>
+    <div class="row">
+      <div class="tabs-row" style="margin:0;width:195px">
+        <button class="tb-btn on" onclick="switchNine(0,this)">Front 9</button>
+        <button class="tb-btn" onclick="switchNine(1,this)">Back 9</button>
+        <button class="tb-btn" onclick="switchNine(2,this)">All 18</button>
+      </div>
+      <button class="btn btn-sm" onclick="dlCSV()">↓ CSV</button>
+    </div>
+  </div>
+  <div id="card-no-round" class="al-info alert">No active round. Start a round to view the scorecard.</div>
+  <div id="card-main" style="display:none">
+    <div class="card"><div style="overflow-x:auto"><table class="sc" id="sc-table"></table></div></div>
+    <div class="stats" id="card-stats"></div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS ═══ -->
+<div class="pg" id="pg-res">
+  <div class="ph"><div><div class="ptitle">Results & payouts</div><div class="psub" id="res-sub">—</div></div><div class="row"><button class="btn btn-sm" onclick="dlCSV()">↓ CSV</button></div></div>
+  <div id="res-no-round" class="al-info alert">No active round. Start a round first.</div>
+  <div id="res-main" style="display:none">
+    <div class="tabs-row">
+      <button class="tb-btn on" onclick="switchRes('rlb',this)">Leaderboard</button>
+      <button class="tb-btn" onclick="switchRes('rnassau',this)">Nassau</button>
+      <button class="tb-btn" onclick="switchRes('rskins',this)">Skins</button>
+      <button class="tb-btn" onclick="switchRes('rwolf',this)">Wolf</button>
+      <button class="tb-btn" onclick="switchRes('rsettle',this)">Settlement</button>
+    </div>
+    <div id="rt-rlb"><div class="card" style="padding:0;overflow:hidden"><div style="background:var(--tb);color:#fff;padding:8px 14px;font-weight:600">Leaderboard</div><div id="rlb-body"></div></div></div>
+    <div id="rt-rnassau" style="display:none"><div class="card"><div class="ch"><div class="ct">Nassau — $<span id="nassau-stake">10</span> each</div></div><div class="cb" id="nassau-body"></div></div></div>
+    <div id="rt-rskins" style="display:none"><div class="card"><div class="ch"><div class="ct">Skins — $<span id="skins-stake">5</span>/skin</div></div><div class="cb" id="skins-body"></div></div></div>
+    <div id="rt-rwolf" style="display:none"><div class="card"><div class="ch"><div class="ct">Wolf — $<span id="wolf-stake">2</span>/point</div></div><div class="cb" id="wolf-body"></div></div></div>
+    <div id="rt-rsettle" style="display:none"><div class="card"><div class="ch"><div class="ct">Settlement</div></div><div class="cb"><div id="settle-mtx"></div><hr style="border:none;border-top:1px solid var(--bd);margin:10px 0"><div style="font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Simplified payments</div><div id="settle-pay"></div></div></div></div>
+  </div>
+</div>
+
+<!-- ═══ PLAYERS ═══ -->
+<div class="pg" id="pg-players">
+  <div class="ph"><div><div class="ptitle">Players</div><div class="psub">Manage player profiles and handicap history</div></div>
+    <button class="btn btn-p btn-sm" onclick="openAddPlayer()">+ Add player</button>
+  </div>
+  <div class="stats" id="players-stats"></div>
+  <div class="card" style="padding:0">
+    <table class="pt">
+      <thead><tr><th>Player</th><th>HCP</th><th>Course HCP</th><th>Rounds</th><th>Avg Score</th><th>Best</th><th>Earnings</th><th></th></tr></thead>
+      <tbody id="players-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ COURSES ═══ -->
+<div class="pg" id="pg-courses">
+  <div class="ph"><div><div class="ptitle">Courses</div><div class="psub">Add and manage golf courses with hole-by-hole detail</div></div>
+    <button class="btn btn-p btn-sm" onclick="openAddCourse()">+ Add course</button>
+  </div>
+  <div class="al-ok alert" id="courses-import-note">✓ 5 courses pre-loaded from Course.xlsx — Classic, Seletar, Kranji, Changi, Masters. Add your own below.</div>
+  <div id="courses-list"></div>
+</div>
+
+<!-- ═══ BETS ═══ -->
+<div class="pg" id="pg-bets">
+  <div class="ph"><div><div class="ptitle">Bet settings</div><div class="psub">Configure stakes and rules for the active round</div></div></div>
+  <div class="card"><div class="ch"><div class="ct">Nassau</div></div><div class="cb">
+    <div class="g3" style="margin-bottom:8px"><div class="fg"><label>Front 9 ($)</label><input type="number" id="b-nf" value="10" min="0" onchange="syncBets()"></div><div class="fg"><label>Back 9 ($)</label><input type="number" id="b-nb" value="10" min="0" onchange="syncBets()"></div><div class="fg"><label>Overall ($)</label><input type="number" id="b-no" value="10" min="0" onchange="syncBets()"></div></div>
+    <div class="g2"><div class="fg"><label>Scoring</label><select id="b-ns"><option>Net</option><option>Gross</option></select></div><div class="fg"><label>Ties</label><select><option>Push</option><option>Split</option></select></div></div>
+  </div></div>
+  <div class="card"><div class="ch"><div class="ct">Skins</div></div><div class="cb">
+    <div class="g3"><div class="fg"><label>Value per skin ($)</label><input type="number" id="b-sv" value="5" min="0" onchange="syncBets()"></div><div class="fg"><label>Carryover</label><select id="b-sc"><option value="1">Yes</option><option value="0">No</option></select></div><div class="fg"><label>Scoring</label><select><option>Net</option><option>Gross</option></select></div></div>
+  </div></div>
+  <div class="card"><div class="ch"><div class="ct">Wolf</div></div><div class="cb">
+    <div class="g4"><div class="fg"><label>Point value ($)</label><input type="number" id="b-wv" value="2" min="0" onchange="syncBets()"></div><div class="fg"><label>Lone wolf</label><select><option>2×</option><option>3×</option></select></div><div class="fg"><label>Blind wolf</label><select><option>Allowed</option><option>Not allowed</option></select></div><div class="fg"><label>Rotation</label><select><option>Fixed</option><option>Score-based</option></select></div></div>
+  </div></div>
+  <div style="display:flex;justify-content:flex-end"><button class="btn btn-p" onclick="goPage('res')">Save & view results</button></div>
+</div>
+
+</div><!-- content -->
+</div><!-- shell -->
+
+<!-- NEW ROUND MODAL -->
+<div class="modal-wrap" id="modal-round">
+  <div class="modal">
+    <div class="modal-title">Start new round</div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fg"><label>Course *</label><select id="mr-course"></select></div>
+      <div class="fg"><label>Date</label><input type="date" id="mr-date"></div>
+    </div>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="fg"><label>Format</label><select id="mr-fmt"><option>Stroke play</option><option>Match play</option><option>Stableford</option></select></div>
+      <div class="fg"><label>Holes</label><select id="mr-holes"><option>18</option><option>9 (Front)</option><option>9 (Back)</option></select></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Select players *</label>
+      <div id="mr-players" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:5px"></div>
+    </div>
+    <div class="g3" style="margin-bottom:4px">
+      <div class="fg"><label>Nassau ($)</label><input type="number" id="mr-nassau" value="10" min="0"></div>
+      <div class="fg"><label>Skins ($)</label><input type="number" id="mr-skins" value="5" min="0"></div>
+      <div class="fg"><label>Wolf ($)</label><input type="number" id="mr-wolf" value="2" min="0"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-round')">Cancel</button>
+      <button class="btn btn-p" onclick="saveRound()">Start round →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PLAYER MODAL -->
+<div class="modal-wrap" id="modal-player">
+  <div class="modal">
+    <div class="modal-title" id="mp-title">Add player</div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fg"><label>First name *</label><input id="mp-first" type="text" placeholder="Alice"></div>
+      <div class="fg"><label>Last name *</label><input id="mp-last" type="text" placeholder="Trent"></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fg"><label>Handicap index</label><input id="mp-hcp" type="number" placeholder="12.4" step=".1" min="0" max="54"></div>
+      <div class="fg"><label>GHIN ID (optional)</label><input id="mp-ghin" placeholder="123456"></div>
+    </div>
+    <div class="g2" style="margin-bottom:10px">
+      <div class="fg"><label>Email (optional)</label><input id="mp-email" type="email" placeholder="alice@example.com"></div>
+      <div class="fg"><label>Member since</label><input id="mp-since" type="month" value="2024-01"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px"><label>Avatar color</label>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px" id="swatches"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-player')">Cancel</button>
+      <button class="btn btn-p" onclick="savePlayer()">Save player</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT COURSE MODAL -->
+<div class="modal-wrap" id="modal-course">
+  <div class="modal">
+    <div class="modal-title" id="mc-title">Add course</div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fg"><label>Course name *</label><input id="mc-name" type="text" placeholder="Royal Golf Club"></div>
+      <div class="fg"><label>Location</label><input id="mc-loc" type="text" placeholder="Singapore"></div>
+    </div>
+    <div class="g4" style="margin-bottom:8px">
+      <div class="fg"><label>Holes</label><select id="mc-holes"><option value="18">18</option><option value="9">9</option></select></div>
+      <div class="fg"><label>Par</label><input id="mc-par" type="number" value="72" min="27" max="90"></div>
+      <div class="fg"><label>Slope</label><input id="mc-slope" type="number" value="130" min="55" max="155"></div>
+      <div class="fg"><label>Rating</label><input id="mc-rating" type="number" value="72.0" step=".1"></div>
+    </div>
+    <div style="font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px">Hole pars (leave blank for all par 4s)</div>
+    <div id="mc-holes-grid" style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:4px"></div>
+    <div style="font-size:10.5px;color:var(--ink3);margin-bottom:8px">Stroke indices (SI) will be auto-assigned if left blank</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-course')">Cancel</button>
+      <button class="btn btn-p" onclick="saveCourse()">Save course</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA — 5 courses from Course.xlsx + state
+// ═══════════════════════════════════════════════════
+const AVC=['#0abfbc','#e07b50','#7b5ea7','#d4873a','#3a7bd5','#2d9e5e','#c03a7a','#5a8a30'];
+const CI=['CL','SE','KR','CH','MA'];
+const CC=['#c3f0d4','#d0e6ff','#f5d0ff','#ffe0b0','#d8f0e0'];
+const CT=['#155a2e','#0a3d6e','#5c1a8a','#7a4500','#1a6030'];
+
+let COURSES = [
+  {id:1,name:'Classic',loc:'Singapore',par:72,slope:130,rating:72.0,icon:'CL',iconBg:'#c3f0d4',iconTc:'#155a2e',holes:[
+    {n:1,par:4,si:12},{n:2,par:4,si:4},{n:3,par:5,si:2},{n:4,par:3,si:16},{n:5,par:4,si:8},{n:6,par:4,si:10},{n:7,par:3,si:18},{n:8,par:4,si:14},{n:9,par:5,si:6},
+    {n:10,par:4,si:5},{n:11,par:3,si:15},{n:12,par:4,si:1},{n:13,par:5,si:11},{n:14,par:5,si:7},{n:15,par:4,si:17},{n:16,par:4,si:9},{n:17,par:3,si:13},{n:18,par:4,si:3}]},
+  {id:2,name:'Seletar',loc:'Singapore',par:72,slope:130,rating:72.0,icon:'SE',iconBg:'#d0e6ff',iconTc:'#0a3d6e',holes:[
+    {n:1,par:4,si:7},{n:2,par:3,si:17},{n:3,par:4,si:1},{n:4,par:4,si:9},{n:5,par:5,si:11},{n:6,par:3,si:13},{n:7,par:5,si:3},{n:8,par:4,si:15},{n:9,par:4,si:5},
+    {n:10,par:5,si:10},{n:11,par:3,si:16},{n:12,par:4,si:4},{n:13,par:3,si:18},{n:14,par:4,si:8},{n:15,par:5,si:2},{n:16,par:4,si:12},{n:17,par:4,si:14},{n:18,par:4,si:6}]},
+  {id:3,name:'Kranji',loc:'Singapore',par:72,slope:130,rating:72.0,icon:'KR',iconBg:'#f5d0ff',iconTc:'#5c1a8a',holes:[
+    {n:1,par:4,si:9},{n:2,par:3,si:17},{n:3,par:4,si:1},{n:4,par:4,si:13},{n:5,par:3,si:11},{n:6,par:5,si:15},{n:7,par:4,si:7},{n:8,par:4,si:5},{n:9,par:5,si:3},
+    {n:10,par:5,si:2},{n:11,par:4,si:8},{n:12,par:4,si:12},{n:13,par:4,si:16},{n:14,par:3,si:18},{n:15,par:4,si:6},{n:16,par:4,si:4},{n:17,par:3,si:14},{n:18,par:5,si:10}]},
+  {id:4,name:'Changi',loc:'Singapore',par:72,slope:130,rating:72.0,icon:'CH',iconBg:'#ffe0b0',iconTc:'#7a4500',holes:[
+    {n:1,par:4,si:1},{n:2,par:5,si:13},{n:3,par:5,si:9},{n:4,par:4,si:3},{n:5,par:4,si:11},{n:6,par:3,si:15},{n:7,par:4,si:7},{n:8,par:4,si:5},{n:9,par:3,si:17},
+    {n:10,par:4,si:18},{n:11,par:4,si:2},{n:12,par:3,si:16},{n:13,par:4,si:6},{n:14,par:5,si:12},{n:15,par:3,si:8},{n:16,par:4,si:14},{n:17,par:4,si:10},{n:18,par:5,si:4}]},
+  {id:5,name:'Masters',loc:'Singapore',par:72,slope:130,rating:72.0,icon:'MA',iconBg:'#d8f0e0',iconTc:'#1a6030',holes:[
+    {n:1,par:4,si:11},{n:2,par:5,si:1},{n:3,par:4,si:7},{n:4,par:4,si:13},{n:5,par:3,si:15},{n:6,par:4,si:3},{n:7,par:5,si:9},{n:8,par:3,si:17},{n:9,par:4,si:5},
+    {n:10,par:4,si:8},{n:11,par:5,si:4},{n:12,par:3,si:18},{n:13,par:4,si:14},{n:14,par:4,si:10},{n:15,par:5,si:2},{n:16,par:4,si:6},{n:17,par:3,si:16},{n:18,par:4,si:12}]}
+];
+
+let PLAYERS = [
+  {id:1,first:'Alice',last:'Trent',name:'Alice Trent',hdcp:8.4,ghin:'123456',since:'2024-01',color:'#0abfbc',earnings:145,rounds:12,scores:[81,79,83,80,78,82,85,81,77,80,83,79]},
+  {id:2,first:'Bob',last:'Miller',name:'Bob Miller',hdcp:14.2,ghin:'234567',since:'2023-06',color:'#e07b50',earnings:-60,rounds:10,scores:[88,91,87,90,89,92,88,91,86,90]},
+  {id:3,first:'Carol',last:'Stone',name:'Carol Stone',hdcp:18.0,ghin:'345678',since:'2024-03',color:'#7b5ea7',earnings:-30,rounds:8,scores:[92,95,91,94,93,96,92,95]},
+  {id:4,first:'Dave',last:'Park',name:'Dave Park',hdcp:4.8,ghin:'456789',since:'2022-09',color:'#d4873a',earnings:220,rounds:15,scores:[78,76,79,75,77,79,76,78,77,75,79,76,78,74,77]}
+];
+
+let BET_HISTORY = [
+  {date:'2026-04-20',course:'Classic',format:'Stroke play',players:'Alice, Bob, Carol, Dave',bets:'Nassau $10, Skins $5, Wolf $2',winner:'Dave Park',payout:85},
+  {date:'2026-04-13',course:'Seletar',format:'Stroke play',players:'Alice, Bob, Dave',bets:'Nassau $10, Skins $5',winner:'Alice Trent',payout:60},
+  {date:'2026-04-06',course:'Masters',format:'Stroke play',players:'Alice, Bob, Carol, Dave',bets:'Nassau $10, Skins $5, Wolf $2',winner:'Dave Park',payout:95},
+  {date:'2026-03-30',course:'Kranji',format:'Stableford',players:'Bob, Carol, Dave',bets:'Nassau $10, Skins $5',winner:'Carol Stone',payout:40},
+  {date:'2026-03-23',course:'Changi',format:'Stroke play',players:'Alice, Bob, Carol, Dave',bets:'Nassau $10, Skins $5, Wolf $2',winner:'Alice Trent',payout:75},
+];
+
+// Active round state
+let R = {active:false,courseId:null,course:null,date:'',format:'',players:[],scores:{},bets:{nassau:10,skins:5,wolf:2,carry:1}};
+let curHole=1, scNine=0, selColor=0, editPI=-1, editCI=-1, courseIdCtr=10;
+
+// ═══ NAV ═══
+function goPage(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  document.getElementById('nt-'+id)?.classList.add('on');
+  if(id==='lb')      renderLB();
+  if(id==='score')   renderScore();
+  if(id==='card')    renderCard();
+  if(id==='res')     renderRes();
+  if(id==='players') renderPlayers();
+  if(id==='courses') renderCourses();
+  updateSidebar();
+}
+
+// ═══ HANDICAP ═══
+function chOf(p,c){return Math.round(p.hdcp*(c.slope/113)+(c.rating-c.par));}
+function stOn(ch,si){let s=Math.floor(ch/18);if(si<=(ch%18))s++;return s;}
+function net(gross,ch,si){return gross-stOn(ch,si);}
+function scCls(n,par){const d=n-par;return d<=-2?'ea':d===-1?'bi':d===0?'pa':d===1?'bo':'db';}
+function scLbl(n,par){const d=n-par;return d<=-2?'Eagle':d===-1?'Birdie':d===0?'Par':d===1?'Bogey':'Dbl+';}
+
+// ═══ LEADERBOARD PAGE ═══
+function renderLB(){
+  // Stats strip
+  const totalEarnings=PLAYERS.reduce((a,p)=>a+Math.max(0,p.earnings),0);
+  const bestEarner=PLAYERS.reduce((a,b)=>b.earnings>a.earnings?b:a,PLAYERS[0]);
+  document.getElementById('lb-stats').innerHTML=`
+    <div class="stat"><div class="sv">${PLAYERS.length}</div><div class="sl">Players</div></div>
+    <div class="stat"><div class="sv">${COURSES.length}</div><div class="sl">Courses</div></div>
+    <div class="stat"><div class="sv">${BET_HISTORY.length}</div><div class="sl">Rounds played</div></div>
+    <div class="stat"><div class="sv">$${totalEarnings}</div><div class="sl">Total won</div></div>
+    <div class="stat"><div class="sv">${bestEarner.first}</div><div class="sl">Top earner</div></div>`;
+
+  // Rankings
+  const sorted=[...PLAYERS].sort((a,b)=>b.earnings-a.earnings);
+  document.getElementById('lb-rankings').innerHTML=sorted.map((p,i)=>{
+    const posClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const avgScore=p.scores.length?(p.scores.reduce((a,b)=>a+b,0)/p.scores.length).toFixed(1):'—';
+    const best=p.scores.length?Math.min(...p.scores):'—';
+    const mini=p.scores.slice(-6);const maxS=Math.max(...mini),minS=Math.min(...mini);
+    const bars=mini.map(s=>{const h=Math.round(((maxS-s)/(maxS-minS||1))*28+8);return`<div class="bar" style="height:${h}px;background:${p.color}"></div>`;}).join('');
+    const c=COURSES[0]; // use first course for CH display
+    const ch=chOf(p,c);
+    return`<div class="lb-row">
+      <div class="lpos ${posClass}">${i+1}</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:${p.color};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px;flex-shrink:0">${p.first[0]+p.last[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:500;font-size:13px">${p.name}</div>
+        <div style="font-size:10.5px;color:var(--ink3)">HCP ${p.hdcp} · ${p.rounds} rounds · Best ${best}</div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div style="text-align:center"><div style="font-size:13px;font-weight:600;color:var(--tb)">${avgScore}</div><div style="font-size:10px;color:var(--ink3)">Avg</div></div>
+        <div style="text-align:center"><div style="font-size:13px;font-weight:600;color:var(--tb)">${ch}</div><div style="font-size:10px;color:var(--ink3)">CH</div></div>
+        <div class="bar-wrap">${bars}</div>
+        <div style="text-align:right;min-width:60px"><div style="font-size:14px;font-weight:700;${p.earnings>=0?'color:var(--ok)':'color:var(--err)'}">${p.earnings>=0?'+':''}$${p.earnings}</div><div style="font-size:10px;color:var(--ink3)">Earnings</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Bet history
+  document.getElementById('bh-count').textContent=BET_HISTORY.length+' rounds';
+  document.getElementById('bh-body').innerHTML=BET_HISTORY.map((r,i)=>`<tr>
+    <td>${r.date}</td><td><strong>${r.course}</strong></td><td>${r.format}</td>
+    <td style="color:var(--ink3);font-size:11px">${r.players}</td>
+    <td style="font-size:11px">${r.bets}</td>
+    <td><span style="font-weight:500;color:var(--ok)">${r.winner}</span></td>
+    <td><strong style="color:var(--ok)">$${r.payout}</strong></td>
+  </tr>`).join('');
+
+  // Trend chart (HCP over time simulation)
+  document.getElementById('trend-chart').innerHTML=PLAYERS.map(p=>{
+    const trend=Array.from({length:8},(_,i)=>+(p.hdcp+(Math.random()-0.4)*(i*0.3)).toFixed(1));
+    const maxH=Math.max(...trend)+1,minH=Math.min(...trend)-1;
+    const pts=trend.map((v,i)=>`${i*(100/7)},${100-(v-minH)/(maxH-minH)*100}`).join(' ');
+    return`<div style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <div style="width:10px;height:10px;border-radius:50%;background:${p.color}"></div>
+        <span style="font-size:12px;font-weight:500">${p.name}</span>
+        <span style="font-size:11px;color:var(--ink3)">Current HCP: ${p.hdcp}</span>
+      </div>
+      <svg viewBox="0 0 100 50" style="width:100%;height:36px;display:block">
+        <polyline points="${pts}" fill="none" stroke="${p.color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${trend.map((v,i)=>`<circle cx="${i*(100/7)}" cy="${100-(v-minH)/(maxH-minH)*100}" r="2.5" fill="${p.color}"/>`).join('')}
+      </svg>
+    </div>`;
+  }).join('');
+}
+
+// ═══ SCORE ENTRY ═══
+function renderScore(){
+  const noRound=document.getElementById('score-no-round');
+  const main=document.getElementById('score-main');
+  if(!R.active){noRound.style.display='';main.style.display='none';return;}
+  noRound.style.display='none';main.style.display='';
+  const c=R.course,h=c.holes[curHole-1];
+  document.getElementById('sc-title').textContent=`${c.name} · ${R.format}`;
+  document.getElementById('sc-sub').textContent=`${R.date} · Hole ${curHole} of ${c.holes.length}`;
+  document.getElementById('prog-txt').textContent=`Hole ${curHole} of ${c.holes.length}`;
+  document.getElementById('h-num').textContent=curHole;
+  const pcls=h.par===3?'par3':h.par===5?'par5':'par4';
+  const pcolors={par3:'#d0eeff',par4:CC[0]||'#e0f9f8',par5:'#ffe8c0'};
+  const ptxt={par3:'#0a4a7a',par4:'var(--tb2)',par5:'#7a4500'};
+  document.getElementById('h-par-badge').innerHTML=`<span style="background:${pcolors[pcls]};color:${ptxt[pcls]};padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600">Par ${h.par}</span>`;
+  document.getElementById('h-si').textContent=`Stroke Index: ${h.si}`;
+
+  // running net totals
+  const runn=R.players.map((p,pi)=>{const ch=chOf(p,c);let nd=0;c.holes.forEach(hh=>{const raw=R.scores[hh.n]?.[pi];if(raw==null)return;nd+=net(raw,ch,hh.si)-hh.par;});return{name:p.name.split(' ')[0],nd,color:p.color};}).sort((a,b)=>a.nd-b.nd);
+  document.getElementById('h-running').innerHTML=runn.map(p=>`<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><span style="width:7px;height:7px;border-radius:50%;background:${p.color};display:inline-block"></span><span style="font-size:12px;font-weight:500">${p.name}</span><span class="diff ${p.nd<0?'und':p.nd>0?'ovr':'evn'}" style="font-size:10.5px">${p.nd>0?'+':''}${p.nd===0?'E':p.nd}</span></span>`).join('');
+
+  // pills
+  document.getElementById('hole-pills').innerHTML=c.holes.map(hh=>{
+    const sc=R.scores[hh.n]||{};const has=Object.values(sc).some(v=>v!=null);
+    const isCur=hh.n===curHole;
+    let extraCls='';
+    if(has&&!isCur){const cls=R.players.map((_,pi)=>{const raw=sc[pi];if(!raw)return null;const ch=chOf(R.players[pi],c);return scCls(net(raw,ch,hh.si),hh.par);}).filter(Boolean);const pr=['ea','bi','pa','bo','db'];for(const p of pr){if(cls.includes(p)){extraCls=p+'-h';break;}}}
+    return`<div class="hp ${isCur?'cur':has?extraCls:'empty'}" onclick="jumpHole(${hh.n})">${hh.n}</div>`;
+  }).join('');
+
+  // player score rows
+  document.getElementById('score-cards').innerHTML=R.players.map((p,pi)=>{
+    const ch=chOf(p,c),strk=stOn(ch,h.si);
+    const raw=R.scores[h.n]?.[pi];
+    const has=raw!=null;
+    const cls=has?scCls(net(raw,ch,h.si),h.par):'empty';
+    const nd=has?net(raw,ch,h.si)-h.par:null;
+    return`<div class="psr">
+      <div class="av" style="width:36px;height:36px;font-size:12px;background:${p.color}">${p.first[0]+p.last[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:500;font-size:12.5px">${p.name}</div>
+        <div style="font-size:10.5px;color:var(--ink3)">HCP ${p.hdcp} · CH ${ch} · ${strk>0?strk+' stroke'+(strk>1?'s':'')+' received':'scratch'}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="sc-btn" onclick="adj(${pi},-1)">−</button>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="sd ${cls}" onclick="prompt_score(${pi})" title="Click to type">${has?raw:'—'}</div>
+            <div style="font-size:9.5px;font-weight:600;color:var(--ink3);margin-top:2px">${has?scLbl(net(raw,ch,h.si),h.par):''}</div>
+          </div>
+          <button class="sc-btn" onclick="adj(${pi},1)">+</button>
+        </div>
+        ${has?`<span class="net-b ${nd<0?'nu':nd===0?'ne':'no'}">Net ${nd>0?'+':''}${nd===0?'E':nd}</span>`:'<span style="font-size:10px;color:#aacaaa">tap +/− to enter</span>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('btn-prev').disabled=curHole===1;
+  document.getElementById('btn-next').textContent=curHole<c.holes.length?'Next →':'Finish round';
+  updateSidebar();
+}
+
+function adj(pi,delta){
+  const h=R.course.holes[curHole-1];
+  if(!R.scores[curHole])R.scores[curHole]={};
+  const cur=R.scores[curHole][pi]??h.par;
+  R.scores[curHole][pi]=Math.max(1,Math.min(15,cur+delta));
+  renderScore();
+}
+function prompt_score(pi){
+  const h=R.course.holes[curHole-1];
+  const cur=R.scores[curHole]?.[pi]??'';
+  const v=prompt(`${R.players[pi].name} · Hole ${curHole} (Par ${h.par})\nEnter gross score:`,cur);
+  if(v===null)return;
+  const n=parseInt(v);if(isNaN(n)||n<1||n>15){alert('Score 1-15');return;}
+  if(!R.scores[curHole])R.scores[curHole]={};
+  R.scores[curHole][pi]=n;renderScore();
+}
+function jumpHole(n){curHole=n;renderScore();}
+function prevHole(){if(curHole>1){curHole--;renderScore();}}
+function nextHole(){if(!R.active)return;if(curHole<R.course.holes.length){curHole++;renderScore();}else finishRound();}
+function finishRound(){
+  if(!R.active)return;
+  if(!confirm('Finish round and save results?'))return;
+  // save to history
+  const ns=calcNets();const winner=ns.filter(p=>p.gross>0).sort((a,b)=>a.net-b.net)[0];
+  const nassauData=calcNassauData();
+  const maxPayout=Math.max(...nassauData.net.map(Math.abs))||0;
+  BET_HISTORY.unshift({date:R.date,course:R.course.name,format:R.format,players:R.players.map(p=>p.name.split(' ')[0]).join(', '),bets:`Nassau $${R.bets.nassau}, Skins $${R.bets.skins}, Wolf $${R.bets.wolf}`,winner:winner?winner.name:'—',payout:maxPayout+calcSkinsData().tots.reduce((a,b)=>Math.max(a,b),0)});
+  // update player earnings & scores
+  R.players.forEach((rp,pi)=>{const pp=PLAYERS.find(p=>p.id===rp.id);if(!pp)return;pp.rounds++;const gross=ns[pi].gross;if(gross)pp.scores.push(gross);pp.earnings+=(nassauData.net[pi]||0)+(calcSkinsData().tots[pi]||0)+(calcWolfData().pts[pi]||0)*R.bets.wolf;});
+  R.active=false;goPage('lb');
+}
+
+// ═══ SCORECARD TABLE ═══
+function switchNine(n,el){scNine=n;document.querySelectorAll('#pg-card .tb-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');renderCard();}
+function renderCard(){
+  const noRound=document.getElementById('card-no-round');const main=document.getElementById('card-main');
+  if(!R.active){noRound.style.display='';main.style.display='none';return;}
+  noRound.style.display='none';main.style.display='';
+  const c=R.course,front=c.holes.slice(0,9),back=c.holes.slice(9);
+  const holes=scNine===0?front:scNine===1?back:c.holes;
+  const fpp=front.reduce((a,h)=>a+h.par,0),bpp=back.reduce((a,h)=>a+h.par,0);
+  document.getElementById('card-sub').textContent=`${c.name} · ${R.date} · Par ${c.par}`;
+  let head=`<thead>
+    <tr><th style="text-align:left;padding-left:10px">Player</th>${holes.map(h=>`<th class="hl">${h.n}</th>`).join('')}<th>Out</th><th>In</th><th>Tot</th><th>Net</th><th>CH</th></tr>
+    <tr style="background:var(--tb2)"><th style="text-align:left;padding-left:10px;font-size:10px">Par</th>${holes.map(h=>`<th style="font-size:10px">${h.par}</th>`).join('')}<th>${fpp}</th><th>${bpp}</th><th>${c.par}</th><th>—</th><th>—</th></tr>
+    <tr style="background:var(--tb2)"><th style="text-align:left;padding-left:10px;font-size:10px">SI</th>${holes.map(h=>`<th style="font-size:10px">${h.si}</th>`).join('')}<th colspan="5"></th></tr>
+  </thead>`;
+  let birds=0,pars=0;
+  let body='<tbody>';
+  R.players.forEach((p,pi)=>{
+    const ch=chOf(p,c);let go=0,gi=0,nt=0;
+    const cells=holes.map(h=>{const raw=R.scores[h.n]?.[pi];if(raw==null)return`<td style="color:#ccc">—</td>`;const s=stOn(ch,h.si),nn=raw-s,d=nn-h.par,cls=scCls(nn,h.par);if(h.n<=9)go+=raw;else gi+=raw;nt+=nn;if(d<=-1)birds++;if(d===0)pars++;return`<td class="sc-${cls}">${raw}${s>0?`<sup style="font-size:8px;opacity:.6">+${s}</sup>`:''}</td>`;});
+    body+=`<tr><td class="pn">${p.name}<br><span style="font-size:9.5px;color:var(--ink3)">CH:${ch}</span></td>${cells.join('')}<td class="tot">${go||'—'}</td><td class="tot">${gi||'—'}</td><td class="tot">${(go+gi)||'—'}</td><td class="tot" style="color:var(--tb)">${nt||'—'}</td><td style="font-size:10px;color:var(--ink3)">${ch}</td></tr>`;
+  });
+  document.getElementById('sc-table').innerHTML=head+body+'</tbody>';
+  document.getElementById('card-stats').innerHTML=`<div class="stat"><div class="sv">${birds}</div><div class="sl">Birdies</div></div><div class="stat"><div class="sv">${pars}</div><div class="sl">Pars</div></div><div class="stat"><div class="sv">${Object.keys(R.scores).length}</div><div class="sl">Holes played</div></div>`;
+}
+
+// ═══ RESULTS ═══
+function switchRes(id,el){['rlb','rnassau','rskins','rwolf','rsettle'].forEach(r=>{const el2=document.getElementById('rt-'+r);if(el2)el2.style.display='none';});const el2=document.getElementById('rt-'+id);if(el2)el2.style.display='';el.closest('.tabs-row').querySelectorAll('.tb-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
+function renderRes(){
+  const noRound=document.getElementById('res-no-round');const main=document.getElementById('res-main');
+  if(!R.active){noRound.style.display='';main.style.display='none';return;}
+  noRound.style.display='none';main.style.display='';
+  document.getElementById('nassau-stake').textContent=R.bets.nassau;
+  document.getElementById('skins-stake').textContent=R.bets.skins;
+  document.getElementById('wolf-stake').textContent=R.bets.wolf;
+  document.getElementById('res-sub').textContent=`${R.course.name} · ${R.date}`;
+  buildRLB();buildNassau();buildSkins();buildWolf();buildSettle();
+}
+function calcNets(){
+  if(!R.active)return[];
+  return R.players.map((p,pi)=>{
+    const ch=chOf(p,R.course);let g=0,n=0,nf=0,nb=0;
+    R.course.holes.forEach(h=>{const raw=R.scores[h.n]?.[pi];if(raw==null)return;const s=stOn(ch,h.si),nn=raw-s;g+=raw;n+=nn;if(h.n<=9)nf+=nn;else nb+=nn;});
+    return{name:p.name,color:p.color,hdcp:p.hdcp,ch,gross:g,net:n,nf,nb};
+  });
+}
+function buildRLB(){
+  const ns=calcNets().sort((a,b)=>a.net-b.net);
+  const pp=R.course.holes.filter(h=>R.scores[h.n]).reduce((a,h)=>a+h.par,0);
+  document.getElementById('rlb-body').innerHTML=ns.map((p,i)=>{const d=p.net-pp;return`<div class="lb-row"><div class="lpos ${i===0?'gold':''}">${i+1}</div><div style="width:28px;height:28px;border-radius:50%;background:${p.color};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:11px">${p.name[0]}</div><div style="flex:1"><div style="font-weight:500">${p.name}</div><div style="font-size:10.5px;color:var(--ink3)">HCP ${p.hdcp} · CH ${p.ch}</div></div><div style="display:flex;gap:12px;font-size:12px"><div><div style="color:var(--ink3)">Gross</div><div style="font-weight:500">${p.gross||'—'}</div></div><div><div style="color:var(--ink3)">Net</div><div style="font-weight:600;color:var(--tb)">${p.net||'—'}</div></div><div><div style="color:var(--ink3)">vs Par</div><div class="diff ${d<0?'und':d===0?'evn':'ovr'}">${d>0?'+':''}${d===0?'E':d}</div></div></div></div>`;}).join('');
+}
+function calcNassauData(){
+  const ns=calcNets();const netArr=ns.map(()=>0);const ms=[];
+  for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j];const fw=a.nf<b.nf?1:a.nf>b.nf?-1:0;const bw=a.nb<b.nb?1:a.nb>b.nb?-1:0;const ow=a.net<b.net?1:a.net>b.net?-1:0;const tot=(fw+bw+ow)*R.bets.nassau;netArr[i]+=tot;netArr[j]-=tot;ms.push({a:a.name,b:b.name,fw,bw,ow,tot,aF:a.nf,bF:b.nf,aB:a.nb,bB:b.nb,aN:a.net,bN:b.net});}
+  return{matchups:ms,net:netArr};
+}
+function buildNassau(){
+  const{matchups,net}=calcNassauData();
+  if(!matchups.length){document.getElementById('nassau-body').innerHTML='<span style="color:var(--ink3);font-size:12px">No scores yet.</span>';return;}
+  document.getElementById('nassau-body').innerHTML=matchups.map(m=>`<div style="border:1px solid var(--bd);border-radius:var(--r);padding:10px;margin-bottom:8px"><div style="font-weight:600;margin-bottom:6px;font-size:12.5px">${m.a} vs ${m.b}</div><table style="width:100%;font-size:12px;border-collapse:collapse"><tr><td style="color:var(--ink3);padding:2px 0">Front 9</td><td>${m.aF} vs ${m.bF}</td><td style="font-weight:500">${m.fw===1?m.a+' wins':m.fw===-1?m.b+' wins':'Tie'}</td><td style="text-align:right">${m.fw!==0?'$'+R.bets.nassau:'—'}</td></tr><tr><td style="color:var(--ink3);padding:2px 0">Back 9</td><td>${m.aB} vs ${m.bB}</td><td style="font-weight:500">${m.bw===1?m.a+' wins':m.bw===-1?m.b+' wins':'Tie'}</td><td style="text-align:right">${m.bw!==0?'$'+R.bets.nassau:'—'}</td></tr><tr><td style="color:var(--ink3);padding:2px 0">Overall</td><td>${m.aN} vs ${m.bN}</td><td style="font-weight:500">${m.ow===1?m.a+' wins':m.ow===-1?m.b+' wins':'Tie'}</td><td style="text-align:right">${m.ow!==0?'$'+R.bets.nassau:'—'}</td></tr><tr style="border-top:1px solid var(--bd)"><td colspan="3" style="padding-top:5px;font-weight:600">Total</td><td style="text-align:right;font-weight:700" class="${m.tot>0?'pp':m.tot<0?'pn2':'pz'}">${m.tot>0?'+':''}$${Math.abs(m.tot)} → ${m.tot>0?m.a:m.tot<0?m.b:'Push'}</td></tr></table></div>`).join('')+`<table class="pt" style="margin-top:8px"><thead><tr><th>Player</th><th style="text-align:right">Nassau net</th></tr></thead><tbody>${calcNets().map((p,i)=>`<tr><td>${p.name}</td><td style="text-align:right;font-weight:600" class="${net[i]>0?'pp':net[i]<0?'pn2':'pz'}">${net[i]>0?'+':''}$${Math.abs(net[i])}</td></tr>`).join('')}</tbody></table>`;
+}
+function calcSkinsData(){
+  if(!R.active)return{skins:[],tots:[]};
+  const chs=R.players.map(p=>chOf(p,R.course));let carry=0;const skins=[];const tots=R.players.map(()=>0);
+  R.course.holes.forEach(h=>{const sc=R.scores[h.n];if(!sc){skins.push({hole:h.n,winner:null,carry,entered:false});return;}const nets=R.players.map((p,pi)=>sc[pi]!=null?net(sc[pi],chs[pi],h.si):999);const mn=Math.min(...nets),wns=nets.map((n,i)=>n===mn?i:-1).filter(x=>x>=0);const pot=(carry+1)*R.bets.skins;if(wns.length===1){tots[wns[0]]+=pot;skins.push({hole:h.n,winner:R.players[wns[0]].name,winnerColor:R.players[wns[0]].color,amount:pot,carry,entered:true});carry=0;}else{skins.push({hole:h.n,winner:null,amount:pot,carry,entered:true});if(R.bets.carry)carry++;else carry=0;}});
+  return{skins,tots};
+}
+function buildSkins(){
+  const{skins,tots}=calcSkinsData();const played=skins.filter(s=>s.entered);
+  if(!played.length){document.getElementById('skins-body').innerHTML='<span style="color:var(--ink3);font-size:12px">No scores yet.</span>';return;}
+  document.getElementById('skins-body').innerHTML=played.map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--bd);font-size:12px"><div style="width:50px;font-weight:600;color:var(--ink2)">Hole ${s.hole}</div><div style="flex:1">${s.winner?`<span style="font-weight:600;color:var(--ok)">${s.winner}</span>`:s.carry>0?`<span style="color:var(--warn);font-size:11px">Carry (${s.carry+1} skins)</span>`:'<span style="color:var(--ink3)">Tie</span>'}</div><div style="font-weight:700;color:var(--tb)">${s.winner?'$'+s.amount:''}</div></div>`).join('')+`<table class="pt" style="margin-top:8px"><thead><tr><th>Player</th><th style="text-align:right">Skins total</th></tr></thead><tbody>${R.players.map((p,i)=>`<tr><td>${p.name}</td><td style="text-align:right;font-weight:600;color:${tots[i]>0?'var(--ok)':'var(--ink3)'}">${tots[i]>0?'$'+tots[i]:'—'}</td></tr>`).join('')}</tbody></table>`;
+}
+function calcWolfData(){
+  if(!R.active)return{pts:[],detail:[]};
+  const chs=R.players.map(p=>chOf(p,R.course));const n=R.players.length;const pts=R.players.map(()=>0);const detail=[];
+  R.course.holes.forEach((h,hi)=>{const sc=R.scores[h.n];if(!sc)return;const wi=hi%n,pai=(wi+1)%n;const opps=[...Array(n).keys()].filter(x=>x!==wi&&x!==pai);const nets=R.players.map((p,pi)=>sc[pi]!=null?net(sc[pi],chs[pi],h.si):999);const wt=Math.min(nets[wi],nets[pai]),ot=Math.min(...opps.map(i=>nets[i]));if(wt<ot){pts[wi]++;pts[pai]++;opps.forEach(i=>pts[i]--);}else if(wt>ot){pts[wi]--;pts[pai]--;opps.forEach(i=>pts[i]++);}detail.push({hole:h.n,wolf:R.players[wi].name,partner:R.players[pai].name,res:wt<ot?'Wolf wins':wt>ot?'Opp wins':'Tie'});});
+  return{pts,detail};
+}
+function buildWolf(){
+  const{pts,detail}=calcWolfData();
+  if(!detail.length){document.getElementById('wolf-body').innerHTML='<span style="color:var(--ink3);font-size:12px">No scores yet.</span>';return;}
+  document.getElementById('wolf-body').innerHTML=`<table class="pt" style="margin-bottom:10px"><thead><tr><th>Hole</th><th>Wolf</th><th>Partner</th><th>Result</th></tr></thead><tbody>${detail.map(d=>`<tr><td>${d.hole}</td><td style="font-weight:500">${d.wolf}</td><td>${d.partner}</td><td><span class="badge ${d.res==='Wolf wins'?'b-g':d.res==='Opp wins'?'b-r':'b-gr'}">${d.res}</span></td></tr>`).join('')}</tbody></table><table class="pt"><thead><tr><th>Player</th><th>Points</th><th style="text-align:right">Amount</th></tr></thead><tbody>${R.players.map((p,i)=>`<tr><td>${p.name}</td><td>${pts[i]>0?'+':''}${pts[i]}</td><td style="text-align:right;font-weight:600" class="${pts[i]>0?'pp':pts[i]<0?'pn2':'pz'}">${pts[i]>0?'+':''}$${Math.abs(pts[i]*R.bets.wolf)}</td></tr>`).join('')}</tbody></table>`;
+}
+function buildSettle(){
+  const ns=calcNassauData().net,{pts}=calcWolfData(),{tots:sk}=calcSkinsData();
+  const total=R.players.map((_,i)=>(ns[i]||0)+(sk[i]||0)+(pts[i]||0)*R.bets.wolf);
+  const n=R.players.length;
+  let mt=`<table class="mtx"><thead><tr><th>Pay↓/Recv→</th>${R.players.map(p=>`<th>${p.name.split(' ')[0]}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<n;i++){mt+=`<tr><td style="font-weight:600;text-align:left;padding-left:8px">${R.players[i].name.split(' ')[0]}</td>`;for(let j=0;j<n;j++){if(i===j){mt+=`<td class="dg">—</td>`;continue;}const d=Math.round((total[j]-total[i])/2);mt+=`<td class="${d>0?'pp':d<0?'pn2':''}">${d?'$'+Math.abs(d):'—'}</td>`;}mt+='</tr>';}
+  mt+='</tbody></table>';document.getElementById('settle-mtx').innerHTML=mt;
+  const tc=[...total.map((v,i)=>({v,i}))].sort((a,b)=>a.v-b.v);let lo=0,hi=tc.length-1;const pays=[];
+  while(lo<hi){const pa=tc[lo],re=tc[hi];const amt=Math.min(-pa.v,re.v);if(amt>0.5)pays.push({from:R.players[pa.i].name,to:R.players[re.i].name,amt:Math.round(amt)});pa.v+=amt;re.v-=amt;if(Math.abs(pa.v)<0.5)lo++;if(Math.abs(re.v)<0.5)hi--;}
+  document.getElementById('settle-pay').innerHTML=pays.length?pays.map(p=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd);font-size:12.5px"><span><strong>${p.from}</strong> → ${p.to}</span><span style="font-weight:700;color:var(--ok)">$${p.amt}</span></div>`).join(''):'<div style="color:var(--ink3);font-size:12.5px">All square!</div>';
+}
+
+// ═══ PLAYERS PAGE ═══
+function renderPlayers(){
+  const c=COURSES[0];
+  document.getElementById('players-stats').innerHTML=`
+    <div class="stat"><div class="sv">${PLAYERS.length}</div><div class="sl">Players</div></div>
+    <div class="stat"><div class="sv">${(PLAYERS.reduce((a,p)=>a+p.hdcp,0)/PLAYERS.length).toFixed(1)}</div><div class="sl">Avg HCP</div></div>
+    <div class="stat"><div class="sv">${Math.min(...PLAYERS.map(p=>p.hdcp))}</div><div class="sl">Lowest HCP</div></div>
+    <div class="stat"><div class="sv">${PLAYERS.reduce((a,p)=>a+p.rounds,0)}</div><div class="sl">Total rounds</div></div>`;
+  document.getElementById('players-table').innerHTML=PLAYERS.map((p,i)=>{
+    const avg=p.scores.length?(p.scores.reduce((a,b)=>a+b,0)/p.scores.length).toFixed(1):'—';
+    const best=p.scores.length?Math.min(...p.scores):'—';
+    const ch=chOf(p,c);
+    return`<tr onclick="openEditPlayer(${i})">
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:30px;height:30px;font-size:11px;background:${p.color}">${p.first[0]+p.last[0]}</div><div><div style="font-weight:500">${p.name}</div><div style="font-size:10.5px;color:var(--ink3)">GHIN ${p.ghin||'—'} · Since ${p.since||'—'}</div></div></div></td>
+      <td>${p.hdcp}</td><td>${ch}</td><td>${p.rounds}</td><td>${avg}</td><td>${best}</td>
+      <td style="font-weight:600;${p.earnings>=0?'color:var(--ok)':'color:var(--err)'}">${p.earnings>=0?'+':''}$${p.earnings}</td>
+      <td><div class="row"><button class="btn btn-xs" onclick="event.stopPropagation();openEditPlayer(${i})">Edit</button><button class="btn btn-xs btn-d" onclick="event.stopPropagation();deletePlayer(${i})">✕</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══ COURSES PAGE ═══
+function renderCourses(){
+  document.getElementById('courses-list').innerHTML=COURSES.map((c,ci)=>`
+    <div class="card">
+      <div class="ch">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:8px;background:${c.iconBg};color:${c.iconTc};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0">${c.icon}</div>
+          <div><div style="font-weight:600;font-size:14px">${c.name}</div><div style="font-size:11.5px;color:var(--ink3)">${c.loc} · ${c.holes.length} holes · Par ${c.par} · Slope ${c.slope} · Rating ${c.rating}</div></div>
+        </div>
+        <div class="row">
+          <span class="badge b-t">${c.holes.filter(h=>h.par===3).length} par 3s</span>
+          <span class="badge b-gr">${c.holes.filter(h=>h.par===4).length} par 4s</span>
+          <span class="badge b-o">${c.holes.filter(h=>h.par===5).length} par 5s</span>
+          <button class="btn btn-xs" onclick="openEditCourse(${ci})">Edit</button>
+          <button class="btn btn-xs btn-d" onclick="deleteCourse(${ci})">✕</button>
+        </div>
+      </div>
+      <div>
+        <div class="tabs-row" style="margin:10px 14px 8px">
+          <button class="tb-btn on" onclick="showCV(${ci},'front',this)">Front 9</button>
+          <button class="tb-btn" onclick="showCV(${ci},'back',this)">Back 9</button>
+          <button class="tb-btn" onclick="showCV(${ci},'all',this)">All 18</button>
+        </div>
+        <div style="overflow-x:auto;padding:0 14px 12px" id="cv-${ci}">${buildCT(c,'front')}</div>
+      </div>
+    </div>`).join('');
+}
+function buildCT(c,view){
+  const front=c.holes.slice(0,9),back=c.holes.slice(9);
+  const holes=view==='front'?front:view==='back'?back:c.holes;
+  const fp=front.reduce((a,h)=>a+h.par,0),bp=back.reduce((a,h)=>a+h.par,0);
+  const pc=p=>p===3?'p3':p===5?'p5':'p4';
+  return`<table class="ht" style="min-width:${view==='all'?'700px':'370px'}">
+    <thead><tr><th style="text-align:left;padding-left:11px">Hole</th>${holes.map(h=>`<th>${h.n}</th>`).join('')}${view==='all'?'<th>Out</th><th>In</th>':''}<th>Total</th></tr></thead>
+    <tbody>
+    <tr><td>Par</td>${holes.map(h=>`<td class="${pc(h.par)}">${h.par}</td>`).join('')}${view==='all'?`<td class="sub">${fp}</td><td class="sub">${bp}</td>`:''}<td class="sub">${holes.reduce((a,h)=>a+h.par,0)}</td></tr>
+    <tr><td style="color:var(--ink3)">SI</td>${holes.map(h=>`<td style="color:var(--ink3);font-size:10.5px">${h.si}</td>`).join('')}${view==='all'?'<td></td><td></td>':''}<td></td></tr>
+    </tbody></table>`;
+}
+function showCV(ci,view,el){el.closest('.card').querySelectorAll('.tb-btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');document.getElementById('cv-'+ci).innerHTML=buildCT(COURSES[ci],view);}
+
+// ═══ ROUND MODAL ═══
+function openNewRound(){
+  const sel=document.getElementById('mr-course');
+  sel.innerHTML=COURSES.map((c,i)=>`<option value="${i}">${c.name} (Par ${c.par})</option>`).join('');
+  document.getElementById('mr-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('mr-players').innerHTML=PLAYERS.map((p,i)=>`
+    <label style="display:flex;align-items:center;gap:5px;font-size:12.5px;cursor:pointer;background:var(--sur2);border-radius:var(--r);padding:4px 9px">
+      <input type="checkbox" checked value="${i}"> ${p.name.split(' ')[0]}
+    </label>`).join('');
+  openModal('modal-round');
+}
+function saveRound(){
+  const ci=parseInt(document.getElementById('mr-course').value);
+  const checked=[...document.querySelectorAll('#mr-players input:checked')].map(cb=>parseInt(cb.value));
+  if(!checked.length){alert('Select at least one player.');return;}
+  R={active:true,courseId:COURSES[ci].id,course:COURSES[ci],date:document.getElementById('mr-date').value,format:document.getElementById('mr-fmt').value,players:checked.map(i=>PLAYERS[i]),scores:{},bets:{nassau:parseFloat(document.getElementById('mr-nassau').value)||10,skins:parseFloat(document.getElementById('mr-skins').value)||5,wolf:parseFloat(document.getElementById('mr-wolf').value)||2,carry:1}};
+  curHole=1;
+  document.getElementById('b-nf').value=R.bets.nassau;document.getElementById('b-nb').value=R.bets.nassau;document.getElementById('b-no').value=R.bets.nassau;document.getElementById('b-sv').value=R.bets.skins;document.getElementById('b-wv').value=R.bets.wolf;
+  closeModal('modal-round');updateSidebar();goPage('score');
+}
+
+// ═══ PLAYER MODAL ═══
+function openAddPlayer(){editPI=-1;document.getElementById('mp-title').textContent='Add player';['mp-first','mp-last','mp-ghin','mp-email'].forEach(id=>document.getElementById(id).value='');document.getElementById('mp-hcp').value='';document.getElementById('mp-since').value='2024-01';selColor=0;renderSwatches();openModal('modal-player');}
+function openEditPlayer(i){editPI=i;const p=PLAYERS[i];document.getElementById('mp-title').textContent='Edit player';document.getElementById('mp-first').value=p.first;document.getElementById('mp-last').value=p.last;document.getElementById('mp-hcp').value=p.hdcp;document.getElementById('mp-ghin').value=p.ghin||'';document.getElementById('mp-email').value=p.email||'';document.getElementById('mp-since').value=p.since||'2024-01';selColor=AVC.indexOf(p.color)||0;renderSwatches();openModal('modal-player');}
+function savePlayer(){
+  const first=document.getElementById('mp-first').value.trim(),last=document.getElementById('mp-last').value.trim();
+  if(!first||!last){alert('Name is required.');return;}
+  const hdcp=parseFloat(document.getElementById('mp-hcp').value)||0;
+  const data={first,last,name:first+' '+last,hdcp,ghin:document.getElementById('mp-ghin').value,email:document.getElementById('mp-email').value,since:document.getElementById('mp-since').value,color:AVC[selColor],earnings:0,rounds:0,scores:[]};
+  if(editPI>=0){Object.assign(PLAYERS[editPI],data);}else{PLAYERS.push({id:Date.now(),...data});}
+  closeModal('modal-player');renderPlayers();updateSidebar();
+}
+function deletePlayer(i){if(!confirm('Remove '+PLAYERS[i].name+'?'))return;PLAYERS.splice(i,1);renderPlayers();updateSidebar();}
+
+// ═══ COURSE MODAL ═══
+let holeParInputs=[];
+function openAddCourse(){editCI=-1;document.getElementById('mc-title').textContent='Add course';document.getElementById('mc-name').value='';document.getElementById('mc-loc').value='';document.getElementById('mc-par').value=72;document.getElementById('mc-slope').value=130;document.getElementById('mc-rating').value=72.0;document.getElementById('mc-holes').value=18;renderHoleGrid(18);openModal('modal-course');}
+function openEditCourse(i){editCI=i;const c=COURSES[i];document.getElementById('mc-title').textContent='Edit '+c.name;document.getElementById('mc-name').value=c.name;document.getElementById('mc-loc').value=c.loc||'';document.getElementById('mc-par').value=c.par;document.getElementById('mc-slope').value=c.slope;document.getElementById('mc-rating').value=c.rating;document.getElementById('mc-holes').value=c.holes.length;renderHoleGrid(c.holes.length,c.holes);openModal('modal-course');}
+function renderHoleGrid(n,existing){
+  const grid=document.getElementById('mc-holes-grid');
+  grid.style.gridTemplateColumns=`repeat(${Math.min(n,9)},1fr)`;
+  grid.innerHTML=Array.from({length:n},(_,i)=>`<div style="text-align:center"><div style="font-size:9.5px;color:var(--ink3);margin-bottom:2px">${i+1}</div><input type="number" value="${existing?existing[i].par:4}" min="3" max="5" style="width:100%;padding:3px;border:1px solid var(--bd);border-radius:4px;text-align:center;font-size:12px;font-family:inherit;outline:none" id="hp-${i}"></div>`).join('');
+}
+document.getElementById('mc-holes').onchange=function(){renderHoleGrid(parseInt(this.value));};
+function saveCourse(){
+  const name=document.getElementById('mc-name').value.trim();if(!name){alert('Course name required.');return;}
+  const n=parseInt(document.getElementById('mc-holes').value);
+  const pars=Array.from({length:n},(_,i)=>parseInt(document.getElementById('hp-'+i)?.value)||4);
+  const siArr=Array.from({length:n},(_,i)=>i+1);// simple 1..n SI
+  // shuffle SI roughly by difficulty (higher si = easier hole)
+  const holes=pars.map((par,i)=>({n:i+1,par,si:siArr[i]}));
+  const icon=name.substring(0,2).toUpperCase();
+  const bgColors=['#c3f0d4','#d0e6ff','#f5d0ff','#ffe0b0','#d8f0e0','#ffd0d0','#d0f0ff'];
+  const tcColors=['#155a2e','#0a3d6e','#5c1a8a','#7a4500','#1a6030','#7a0000','#003d6e'];
+  const idx=COURSES.length%bgColors.length;
+  const data={name,loc:document.getElementById('mc-loc').value,par:parseInt(document.getElementById('mc-par').value)||72,slope:parseInt(document.getElementById('mc-slope').value)||130,rating:parseFloat(document.getElementById('mc-rating').value)||72.0,icon,iconBg:bgColors[idx],iconTc:tcColors[idx],holes};
+  if(editCI>=0){COURSES[editCI]={...COURSES[editCI],...data};}else{COURSES.push({id:++courseIdCtr,...data});}
+  closeModal('modal-course');renderCourses();document.getElementById('courses-import-note').style.display='none';
+}
+function deleteCourse(i){if(!confirm('Delete '+COURSES[i].name+'?'))return;COURSES.splice(i,1);renderCourses();}
+
+// ═══ SWATCHES ═══
+function renderSwatches(){
+  document.getElementById('swatches').innerHTML=AVC.map((c,i)=>`<div class="swatch ${i===selColor?'on':''}" style="background:${c}" onclick="selSwatch(${i})"></div>`).join('');
+}
+function selSwatch(i){selColor=i;renderSwatches();}
+
+// ═══ SIDEBAR ═══
+function updateSidebar(){
+  if(R.active){
+    const c=R.course;
+    document.getElementById('sb-round').innerHTML=`<div class="sb-item"><div class="sb-icon" style="background:${c.iconBg};color:${c.iconTc}">${c.icon}</div><div><div class="sb-label">${c.name}</div><div class="sb-meta">${R.date} · H${curHole}</div></div></div>`;
+    const ns=calcNets().sort((a,b)=>a.net-b.net);
+    const pp=c.holes.filter(h=>R.scores[h.n]).reduce((a,h)=>a+h.par,0);
+    document.getElementById('sb-lb').innerHTML=ns.map((p,i)=>{const d=p.net-pp;return`<div class="sb-item"><div class="sb-icon" style="background:${p.color};color:#fff;font-size:10px">${i+1}</div><div><div class="sb-label">${p.name.split(' ')[0]}</div><div class="sb-meta" style="${d<0?'color:var(--ok)':d>0?'color:var(--err)':'color:var(--ink3)'};font-weight:600">${p.net?'Net '+p.net+' ('+( d>0?'+':'')+d+')':'—'}</div></div></div>`;}).join('');
+  } else {
+    document.getElementById('sb-round').innerHTML='<div class="sb-item"><div class="sb-icon" style="background:var(--tbl);color:var(--tb2)">—</div><div><div class="sb-label">No round started</div></div></div>';
+    document.getElementById('sb-lb').innerHTML=`<div style="padding:6px 13px;font-size:11.5px;color:var(--ink3)">Start a round to see live standings</div>`;
+  }
+}
+
+// ═══ BETS ═══
+function syncBets(){if(R.active){R.bets.nassau=parseFloat(document.getElementById('b-nf').value)||10;R.bets.skins=parseFloat(document.getElementById('b-sv').value)||5;R.bets.wolf=parseFloat(document.getElementById('b-wv').value)||2;R.bets.carry=parseInt(document.getElementById('b-sc').value)||1;}}
+
+// ═══ UTIL ═══
+function dlCSV(){if(!R.active){alert('No active round.');return;}const ns=calcNets();const rows=[['Player','HCP','CH','Gross','Net'],...ns.map(p=>[p.name,p.hdcp,p.ch,p.gross||'',p.net||''])];const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(rows.map(r=>r.join(',')).join('\n'));a.download='scorecard.csv';a.click();}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-wrap').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ═══ INIT ═══
+renderSwatches();updateSidebar();renderLB();
+</script>
